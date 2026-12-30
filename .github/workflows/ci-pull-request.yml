@@ -1,0 +1,49 @@
+name: CI
+
+# ── 실행 시점 ────────────────────────────────
+# 스택 PR도 검사하도록 받는 브랜치를 제한하지 않는다.
+# Merge Queue와 스택 자동 rebase(workflow_dispatch)에서도 검사한다.
+# 머지 후에는 CD만 돌도록 push는 넣지 않는다.
+on:
+  pull_request:
+  merge_group:
+  workflow_dispatch:
+
+# 같은 PR에 새 커밋이 올라오면 이전 실행을 취소한다.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  lint-test:
+    name: Lint & Test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Poetry
+        run: pipx install poetry
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: poetry
+
+      - name: Install dependencies
+        run: poetry install --no-root --no-interaction
+
+      - name: Lint
+        run: poetry run ruff check .
+
+      - name: Format check
+        run: poetry run ruff format --check .
+
+      - name: Test
+        run: poetry run pytest -v
