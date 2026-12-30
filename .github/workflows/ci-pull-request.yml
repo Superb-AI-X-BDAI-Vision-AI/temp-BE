@@ -1,15 +1,10 @@
 name: CI
 
-# ── 실행 시점 ────────────────────────────────
-# 스택 PR도 검사하도록 받는 브랜치를 제한하지 않는다.
-# Merge Queue와 스택 자동 rebase(workflow_dispatch)에서도 검사한다.
-# 머지 후에는 CD만 돌도록 push는 넣지 않는다.
 on:
   pull_request:
   merge_group:
   workflow_dispatch:
 
-# 같은 PR에 새 커밋이 올라오면 이전 실행을 취소한다.
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
